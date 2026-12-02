@@ -1,0 +1,47 @@
+# NAUTIGUARD: MySQL + Java backend.  Start:  docker compose up -d --build
+# Settings come from the .env file next to this one.
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: nautiguard-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      TZ: ${TZ:-Asia/Kolkata}
+    ports:
+      - "3307:3306"   # host port 3307 so it does not clash with a local MySQL on 3306 (Workbench: 127.0.0.1:3307)
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$${MYSQL_USER} -p$${MYSQL_PASSWORD} --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  server:
+    build: .
+    image: nautiguard-server
+    container_name: nautiguard-server
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      RMI_HOST: ${RMI_HOST:-127.0.0.1}
+      TZ: ${TZ:-Asia/Kolkata}
+    ports:
+      - "5050:5050/tcp"   # ESP32 -> HTTP readings
+      - "5051:5051/udp"   # ESP32 discovery
+      - "1099:1099/tcp"   # RMI registry (dashboard)
+      - "1100:1100/tcp"   # RMI service object (dashboard)
+
+volumes:
+  mysql-data:
