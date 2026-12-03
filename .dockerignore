@@ -1,8 +1,0 @@
-.env
-**/db.properties
-java/NautiGuard/bin
-firmware
-docs
-database
-*.bat
-*.txt
