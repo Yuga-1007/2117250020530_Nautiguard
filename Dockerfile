@@ -4,9 +4,8 @@
 # ---------- build stage: compile the sources (replaces the Eclipse build) ----------
 FROM eclipse-temurin:17-jdk AS build
 WORKDIR /src
-COPY java/NautiGuard/lib/ lib/
-COPY java/NautiGuard/src/ src/
-RUN find src -name "*.java" > sources.txt \
+COPY *.java ./
+RUN find . -name "*.java" > sources.txt
  && javac --release 17 -encoding UTF-8 -cp lib/mysql-connector-j-8.4.0.jar -d out @sources.txt \
  # schema.sql is loaded from the classpath at startup
  && cp src/com/nautiguard/database/schema.sql out/com/nautiguard/database/
